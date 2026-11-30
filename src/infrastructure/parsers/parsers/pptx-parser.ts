@@ -1,10 +1,5 @@
-import officeParser from "officeparser";
+import { parseOffice } from "officeparser";
 import type { IDocumentParser, ParsedDocument, ParsedSection } from "../types.js";
-
-type OfficeParserCompat = typeof officeParser & {
-  parseOfficeAsync?: (filePath: string) => Promise<string>;
-  parseOffice?: (filePath: string) => Promise<{ toText?: () => string; to?: (format: "text") => Promise<unknown> }>;
-};
 
 export class PptxParser implements IDocumentParser {
   canParse(mimeType: string): boolean {
@@ -52,18 +47,9 @@ export class PptxParser implements IDocumentParser {
   }
 
   private async extractText(filePath: string): Promise<string> {
-    const parser = officeParser as OfficeParserCompat;
-    if (typeof parser.parseOfficeAsync === "function") {
-      return parser.parseOfficeAsync(filePath);
-    }
-
-    const ast = await parser.parseOffice?.(filePath);
-    if (!ast) return "";
-    if (typeof ast.to === "function") {
-      const result = await ast.to("text");
-      return typeof result === "string" ? result : String(result);
-    }
-    if (typeof ast.toText === "function") return ast.toText();
-    return "";
+    // officeparser v8: parseOffice devuelve un AST; .to("text") devuelve { value }
+    const ast = await parseOffice(filePath);
+    const { value } = await ast.to("text");
+    return typeof value === "string" ? value : "";
   }
 }
