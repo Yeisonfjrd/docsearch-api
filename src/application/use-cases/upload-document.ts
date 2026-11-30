@@ -3,7 +3,7 @@ import { createWriteStream } from "fs";
 import { mkdir } from "fs/promises";
 import { join, extname } from "path";
 import { pipeline } from "stream/promises";
-import { v4 as uuidv4 } from "uuid";
+import { randomUUID as uuidv4 } from "node:crypto";
 import type { Readable } from "stream";
 
 import type { IDocumentRepository, IIngestionJobRepository, IAuditRepository } from "../../domain/repositories.js";

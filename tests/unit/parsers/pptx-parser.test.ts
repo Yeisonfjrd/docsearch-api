@@ -1,19 +1,19 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import officeParser from "officeparser";
+import { parseOffice } from "officeparser";
 import { PptxParser } from "../../../src/infrastructure/parsers/parsers/pptx-parser.js";
 
 vi.mock("officeparser", () => ({
-  default: {
-    parseOfficeAsync: vi.fn(),
-  },
+  parseOffice: vi.fn(),
 }));
+
+const astWithText = (value: string) =>
+  ({ to: vi.fn().mockResolvedValue({ value, messages: [] }) }) as unknown as Awaited<ReturnType<typeof parseOffice>>;
 
 describe("PptxParser", () => {
   const parser = new PptxParser();
 
   beforeEach(() => {
-    vi.mocked((officeParser as unknown as { parseOfficeAsync: (filePath: string) => Promise<string> }).parseOfficeAsync)
-      .mockResolvedValue("Slide Uno\nContenido uno\n\nSlide Dos\nContenido dos");
+    vi.mocked(parseOffice).mockResolvedValue(astWithText("Slide Uno\nContenido uno\n\nSlide Dos\nContenido dos"));
   });
 
   it("parsea el fixture sin lanzar excepción", async () => {
@@ -42,8 +42,7 @@ describe("PptxParser", () => {
   });
 
   it("lanza error descriptivo con archivo corrupto", async () => {
-    vi.mocked((officeParser as unknown as { parseOfficeAsync: (filePath: string) => Promise<string> }).parseOfficeAsync)
-      .mockRejectedValueOnce(new Error("not found"));
+    vi.mocked(parseOffice).mockRejectedValueOnce(new Error("not found"));
 
     await expect(parser.parse("/tmp/no-existe.pptx"))
       .rejects.toThrow(/no existe|not found|ENOENT|Error al parsear/i);

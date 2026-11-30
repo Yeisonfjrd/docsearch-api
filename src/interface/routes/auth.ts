@@ -1,5 +1,5 @@
 import type { FastifyInstance } from "fastify";
-import { v4 as uuidv4 } from "uuid";
+import { randomUUID as uuidv4 } from "node:crypto";
 import { getPrismaClient } from "../../infrastructure/database/prisma.js";
 import {
   hashPassword,
